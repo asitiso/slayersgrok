@@ -12160,3 +12160,54 @@ const boot=()=>{const S=C.S&&C.S();if(!S||Object.prototype.hasOwnProperty.call(S
 boot();
 G.r851ok=1;
 })();
+
+;(()=>{/* r852: bag grid cells (.bagg .bi.brow611) were laid out as a horizontal flex row. r611 reused the same .brow611 class for 4-column gold-frame tiles and for a planned item-row look, then only overrode border/padding on .bagg .bi.brow611 — display:flex, flex-direction:row, gap:8px and the count's position:static stayed in effect. The 52px (used 48px) icon, the <b> count/"Lv.N", and the <small> name sat side by side in a ~76px cell, so the name shrank to 0px, the count/Lv squeezed to a sliver at the right edge (the leftover "L" of "Lv.N" was read as a stray glyph), and the icon stayed left-aligned. On equipment tiles that left edge sits under bg_slot.png's ~13% border, so the art looked cut off on the left; item counts at the right were clipped. Fix (display only): grid tiles are a column, the icon is centred in the frame's inner well, the count/+N/Lv badges and the name sit inside the frame. 도감 .bi tiles are unchanged (they never got .brow611). No action, economy, or save changes. */
+const st=document.createElement('style');st.setAttribute('data-r','852');st.id='r852css';
+st.textContent=`
+html body #screen.bgx .bag611 .bagg .bi.brow611{
+  display:flex!important;flex-direction:column!important;
+  align-items:center!important;justify-content:center!important;
+  gap:0!important;margin:0!important;
+  box-sizing:border-box;position:relative;overflow:visible;
+  aspect-ratio:1/1;padding:10px 8px 14px!important}
+html body #screen.bgx .bag611 .bagg .bi.brow611>img:not(.sf){
+  position:relative!important;z-index:1;flex:none!important;
+  display:block!important;object-fit:contain!important;
+  width:48px!important;height:48px!important;
+  max-width:48px!important;max-height:48px!important;
+  margin:0 auto!important;align-self:center!important}
+html body #screen.bgx .bag611 .bagg .bi.brow611>.sf{
+  position:absolute!important;inset:-2px!important;
+  width:calc(100% + 4px)!important;height:calc(100% + 4px)!important;
+  margin:0!important;padding:0!important;object-fit:fill;flex:none;
+  pointer-events:none;z-index:2}
+html body #screen.bgx .bag611 .bagg .bi.brow611>b.bcnt611{
+  position:absolute!important;z-index:4!important;
+  top:7px!important;right:7px!important;left:auto!important;bottom:auto!important;
+  display:inline-flex!important;align-items:center;justify-content:center;
+  width:auto!important;min-width:16px!important;max-width:calc(100% - 10px);
+  margin:0!important;padding:0 4px!important;
+  white-space:nowrap!important;flex:none!important;
+  background:#0e1018cc!important;border:1px solid #c9a24a88!important;
+  border-radius:7px!important;box-shadow:none!important;
+  color:#ffe08a!important;font:900 10px/14px Maplestory,sans-serif!important;
+  text-shadow:0 1px 0 #000}
+html body #screen.bgx .bag611 .bagg .bi.brow611.gear>b.bcnt611,
+html body #screen.bgx .bag611 .bagg .bi.g506>b.bcnt611{
+  left:7px!important;right:auto!important;top:7px!important;bottom:auto!important}
+html body #screen.bgx .bag611 .bagg .bi.brow611>small{
+  position:absolute!important;z-index:3!important;
+  left:8px!important;right:8px!important;bottom:7px!important;top:auto!important;
+  display:block!important;width:auto!important;max-width:none!important;
+  margin:0!important;padding:0 2px!important;text-align:center;
+  white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;
+  flex:none!important;box-sizing:border-box;
+  font:800 9px/12px Maplestory,sans-serif;color:#f0dfc0;
+  background:#000a;border-radius:5px}
+html body #screen.bgx .bag611 .bagg .bi.g506>.en506{
+  position:absolute!important;z-index:4!important;
+  right:7px!important;top:7px!important;left:auto!important}
+`;
+document.head.appendChild(st);
+G.r852ok=1;
+})();
