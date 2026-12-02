@@ -12211,3 +12211,45 @@ html body #screen.bgx .bag611 .bagg .bi.g506>.en506{
 document.head.appendChild(st);
 G.r852ok=1;
 })();
+;(()=>{/* r853: 강화 · 육성 장비 칸·선택 칸·재료 칸의 아이콘이 테두리와 +N만 남고 그림이 안 보이던 문제. .eni img / .eqbig img used width/height % inside a flex box (.eni height comes from aspect-ratio), so the used height can resolve to 0 (WebKit/iOS) while the rarity frame and absolutely-positioned +N stay visible. Material icons use class=emi, which also matches r353's global img.emi emoji style (height:1.25em;width:auto;display:inline-block) and can leave only the dark .emf::before well + fr_common.png frame. Fix (display only): explicit px sizes, flex:none, z-index so the art sits in the cell; .emf .emi is scoped off the emoji inline style. Same-cause harden of .eqgrid .eq>img (already 46px) with min-size / flex:none, without changing the empty-slot opacity:.25 inline style. 가방 r852 and 도감 tiles are untouched. No action, economy, or save changes. */
+const st=document.createElement('style');st.setAttribute('data-r','853');st.id='r853css';
+st.textContent=`
+html body #screen .engrid .eni>img{
+  display:block!important;position:relative!important;z-index:1!important;
+  flex:none!important;align-self:center!important;
+  width:48px!important;height:48px!important;
+  min-width:48px!important;min-height:48px!important;
+  max-width:48px!important;max-height:48px!important;
+  margin:0 auto!important;object-fit:contain!important;
+  visibility:visible!important}
+html body #screen .engrid .eni.sel::after{z-index:2;pointer-events:none}
+html body #screen .eqbig>img{
+  display:block!important;position:relative!important;z-index:1!important;
+  flex:none!important;
+  width:72px!important;height:72px!important;
+  min-width:72px!important;min-height:72px!important;
+  max-width:72px!important;max-height:72px!important;
+  object-fit:contain!important;visibility:visible!important}
+html body #screen .emf>img.emi{
+  display:block!important;position:absolute!important;z-index:1!important;
+  left:50%!important;top:50%!important;right:auto!important;bottom:auto!important;
+  width:30px!important;height:30px!important;
+  min-width:30px!important;min-height:30px!important;
+  max-width:30px!important;max-height:30px!important;
+  margin:0!important;padding:0!important;
+  transform:translate(-50%,-50%)!important;
+  object-fit:contain!important;visibility:visible!important;
+  vertical-align:unset;pointer-events:none}
+html body #screen .emf>img.emfr{z-index:2;pointer-events:none}
+html body #screen .emf::before{z-index:0}
+html body .eqgrid .eq>img{
+  display:block!important;position:relative!important;z-index:1!important;
+  flex:none!important;
+  width:46px!important;height:46px!important;
+  min-width:46px!important;min-height:46px!important;
+  max-width:46px!important;max-height:46px!important;
+  object-fit:contain!important}
+`;
+document.head.appendChild(st);
+G.r853ok=1;
+})();
