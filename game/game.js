@@ -12347,3 +12347,7 @@ G.r855ok=1;
 ;(()=>{/* r857: enemy incoming damage was too soft (t234u). Character ATK vs enemy HP is unchanged. Enemy ATK (field, stage boss, elites via e.atk) is multiplied by (1.3 + 0.05*stage index) with 1-1 = 0, so 1-7 x1.6, 2-4 x1.8, 3-4 x2.15, 4-4 x2.5; boss telegraph AoE stays boss ATK x C.TELE.mul (2.6). Damage-reduction cap 60% -> 40% (방어/200 + 망토 강화 + 동료 레벨, same three combat sites plus the 수련 card readout). 무한의 탑 and 일일 던전 enemy ATK x1.5 (HP unchanged). World boss, 보스 러시, 레이드, 전직 시련, rewards, costs and the save format are untouched. Knobs: C.R842.redCap / atk0 / atkPer and C.atkMul857; d825.tw.atk / d825.dun.atk. */
 G.r857ok=1;
 })();
+
+;(()=>{/* r859: enemy-to-ally hit motion. Display only — the curve and unsmoothed pose live in render.js (R.atkE859, s.atkE, contact arc). This block only exposes the flag. No HP, cadence, audio, or economy changes. */
+G.r859ok=1;G.atkE859=(t,L,d)=>R.atkE859&&R.atkE859(t,L,d);
+})();

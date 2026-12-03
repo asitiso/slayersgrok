@@ -246,7 +246,7 @@ R.csk=(k,s,force)=>{const kind=CSKK[k];if(!kind||!s)return false;if(!force&&Math
 R.deferHit=(fn,ms)=>setTimeout(fn,ms);
 const CLS={lina:{lunge:6,wind:.16},gourry:{lunge:30,wind:.14},zelgadis:{lunge:24,wind:.08},amelia:{lunge:34,wind:.12},xellos:{lunge:16,wind:.14}};
 R.atk=a=>{const ally=!!a.k,s=ally?AS.get(a.k):ES.get(a);if(!s)return;s.atkT=0;/* r455: staff allies without a pose sheet (noel) fire their basic-attack bolt from the attack event */if(ally&&BC454[a.k]&&!POSE['ally_'+a.k+'.png']&&a.k!='lina'){const bx=s.x+20,by=s.y-UNIT_H*.55;R.onTr451&&R.onTr451('staff',s.x,s.y,'ally_'+a.k+'.png');arrow453(s,bx,by,BC454[a.k])}
-  if(!ally){s.lunge=a.boss?32:26;nextDelay=.32;s.atkT=-.18;if(POSE[a.img])s.ps={t:0,w:.28,alt:a.img=='mon_orc.png'&&Math.random()<.35};FX.push({k:'tele',x:s.x,y:s.y-(a.boss?BOSS_H:UNIT_H)-18,t:0,life:.4});if(a.boss){ring(s.x,s.y,'rgba(255,60,40,1)',60,10,.32,4,.4)}return}
+  if(!ally){s.lunge=a.boss?48:36;s.atkE=1;nextDelay=.32;s.atkT=-.18;if(POSE[a.img])s.ps={t:0,w:.28,alt:a.img=='mon_orc.png'&&Math.random()<.35};FX.push({k:'tele',x:s.x,y:s.y-(a.boss?BOSS_H:UNIT_H)-18,t:0,life:.4});if(a.boss){ring(s.x,s.y,'rgba(255,60,40,1)',60,10,.32,4,.4)}return}
   const ak=FXK[a.k]||a.k;const c=CLS[ak]||CLS.lina;const rgi=RIG[a.c?a.c.img:'hero_lina.png'];const wt=rgi&&rgi.w[0].t;let WND2=0,WND=wt?SWT[wt][0]+SWT[wt][1]:c.wind;if(rgi)s.sw={t:0};const pzi=POSE[a.c?a.c.img:'hero_lina.png'];if(pzi){s.ps={t:0,w:.14};WND2=.18}else{/* r451: the r450 rig hook never fired (allies are not rigged) - trail is timed off the attack wind-up instead */const tk=TK451[a.k];if(tk)later(Math.max(.05,WND-.05),()=>swTrail450(s,tk))}s.lunge=c.lunge*.5;if(ak!='lina'&&ak!='xellos')s.dashT=0;if(pzi)WND=.18;nextDelay=WND+.04;const tg=C.alive()[0];R._tg450=tg;const t=tg&&ES.get(tg);if(!t)return;const d=t.x>=s.x?1:-1;
   if(a.k!='lina'&&R.csk(a.k,s))return;if(ak=='lina'){s.castT=0;s.castImg=a.k=='lina'?CAST.fire:null;/* r460: allies borrowing Lina's attack FX (FXK noel/lyra->lina) no longer swap their body for Lina's fireball cast pose - that drew Noel as a second Lina */for(let i=0;i<8;i++){const an=rnd(0,6.283);part({x:s.x+16*d+Math.cos(an)*30,y:s.y-66+Math.sin(an)*30,vx:-Math.cos(an)*100,vy:-Math.sin(an)*100,col:'rgba(255,170,60,1)',size:5,life:.2})}later(WND,()=>proj({x:s.x+16*d,y:s.y-66},head(t),'spark'));return}
   later(WND,()=>{const x=t.x,y=t.y-50;
@@ -266,6 +266,7 @@ R.dmgAlly=(a,d,kind)=>{const s=AS.get(a.k);if(!s)return;later(nextDelay,()=>{con
   s.hitT=0;s.hitDir=dir;s.kb=16;s.shk=5;
   if(!R.opt||(R.opt.shake!==false&&R.opt.shake!==0)){shake=Math.max(shake,3.5);flashCol='255,70,50';flash=Math.max(flash,.25)}/* r837: no R.hs on regular incoming hits */
   ring(s.x,s.y-44,'rgba(255,80,60,1)',4,28,.18,4);burst(s.x,s.y-48,8,'rgba(255,120,80,1)',140,8,.3);
+  if(!R.opt||R.opt.fx)FX.push({k:'arc',x:s.x+dir*8,y:s.y-48,r:34,col:'rgba(255,200,150,1)',w:11,dir:dir,t:0,life:.16});/* r859: short contact slash at the same 0.32s impact; skipped when effects are off */
   if(window.G&&G.sfx)G.sfx('hurt');/* r651: own hurt voice instead of reusing the ally-attack impact */
   dmgText(s.x,s.y-UNIT_H-10,d,{ally:1,key:a})})};
 R.heal=(a,h)=>{const s=AS.get(a.k);if(!s)return;hfx(s.x,s.y-46,'h',78);dmgText(s.x,s.y-UNIT_H-10,h,{heal:1,key:a});for(let i=0;i<5;i++)part({x:s.x+rnd(-20,20),y:s.y-rnd(10,60),vy:-60,col:'rgba(120,255,160,1)',size:7,life:.7})};
@@ -476,11 +477,20 @@ function drawCircle(f,dt){const k=f.t/f.life,a=k<.2?k/.2:k>.7?(1-k)/.3:1;cx.save
   cx.lineWidth=3;cx.beginPath();cx.arc(0,0,r,0,7);cx.stroke();cx.lineWidth=1.5;cx.beginPath();cx.arc(0,0,r*.78,0,7);cx.stroke();cx.beginPath();for(let i=0;i<6;i++){const t=i/6*6.283;cx.lineTo(Math.cos(t)*r*.78,Math.sin(t)*r*.78);const t2=(i+2)/6*6.283;cx.lineTo(Math.cos(t2)*r*.78,Math.sin(t2)*r*.78)}cx.stroke();
   cx.fillStyle=cs;for(let i=0;i<12;i++){const t=i/12*6.283;cx.fillRect(Math.cos(t)*r*.9-2,Math.sin(t)*r*.9-2,4,4)}cx.restore()}
 function pose(s,dt,o){// o: target extras; returns smoothed pose values
-  let dx=0,lean=0,sy=1,lift=0;
-  if(s.atkT>-1){s.atkT+=dt;const t=s.atkT,d=o.dir;if(t<0){const k=ease(Math.min(1,(t+.18)/.18));dx=-9*d*k;lean=-.14*d*k;sy=1-.06*k}else if(t<.13){const k=ease(t/.13);dx=-7*d*k;lean=-.09*d*k;sy=1-.04*k}else if(t<.24){const k=easeOutBack((t-.13)/.11);const L=s.lunge||20;dx=lerp(-7,L,k)*d;lean=lerp(-.09,.13,k)*d;sy=1.03}else if(t<.5){const k=ease((t-.24)/.26);dx=(s.lunge||20)*d*(1-k);lean=.13*d*(1-k)}else s.atkT=-1}
+  let dx=0,lean=0,sy=1,lift=0,snap=0;
+  if(s.atkT>-1){s.atkT+=dt;const t=s.atkT,d=o.dir;
+    if(s.atkE){const p=R.atkE859(t,s.lunge||36,d);if(p.phase==='done'){s.atkT=-1;s.atkE=0}else{dx=p.dx;lean=p.lean;sy=p.sy;snap=1}}
+    else if(t<0){const k=ease(Math.min(1,(t+.18)/.18));dx=-9*d*k;lean=-.14*d*k;sy=1-.06*k}
+    else if(t<.13){const k=ease(t/.13);dx=-7*d*k;lean=-.09*d*k;sy=1-.04*k}
+    else if(t<.24){const k=easeOutBack((t-.13)/.11);const L=s.lunge||20;dx=lerp(-7,L,k)*d;lean=lerp(-.09,.13,k)*d;sy=1.03}
+    else if(t<.5){const k=ease((t-.24)/.26);dx=(s.lunge||20)*d*(1-k);lean=.13*d*(1-k)}
+    else s.atkT=-1}
   if(s.castT>=0){s.castT+=dt;const t=s.castT;const dur=s.castImg&&/lina_ds|giga/.test(s.castImg)?1.4:1.0;if(t<.12){const k=ease(t/.12);lean-=.06*k;lift=.08*k}else if(t<dur-.25){lean+=.04;lift=.1}else if(t<dur){const k=ease((t-(dur-.25))/.25);lift=.1*(1-k);lean*=(1-k)}else{s.castT=-1;s.castImg=null}}
-  if(s.hitT>=0){s.hitT+=dt;const t=s.hitT;if(t<.32){const k=t/.32;dx+=-s.hitDir*(s.kb||14)*Math.sin(k*Math.PI)*(1-k*.4);lean+=-s.hitDir*.1*Math.sin(k*Math.PI);sy*=1-.08*Math.sin(Math.min(1,k*2)*Math.PI)}else s.hitT=-1}
-  const P=s.sp;return{dx:stepSpr(P.dx,dx,dt),lean:stepSpr(P.lean,lean,dt),sy:stepSpr(P.sy,sy,dt,320,15),lift:stepSpr(P.lift,lift,dt,200,16),sway:stepSpr(P.sway,-P.lean.v*.9-P.dx.v*.012,dt,70,7)}}
+  if(s.hitT>=0){s.hitT+=dt;const t=s.hitT;if(t<.32){const k=t/.32;dx+=-s.hitDir*(s.kb||14)*Math.sin(k*Math.PI)*(1-k*.35);lean+=-s.hitDir*.16*Math.sin(k*Math.PI);sy*=1-.12*Math.sin(Math.min(1,k*2)*Math.PI);snap=1}else s.hitT=-1}
+  const P=s.sp;if(snap){P.dx.x=dx;P.dx.v=0;P.lean.x=lean;P.lean.v=0;P.sy.x=sy;P.sy.v=0;return{dx,lean,sy,lift:stepSpr(P.lift,lift,dt,200,16),sway:stepSpr(P.sway,-lean*.9-dx*.012,dt,70,7)}}
+  return{dx:stepSpr(P.dx,dx,dt),lean:stepSpr(P.lean,lean,dt),sy:stepSpr(P.sy,sy,dt,320,15),lift:stepSpr(P.lift,lift,dt,200,16),sway:stepSpr(P.sway,-P.lean.v*.9-P.dx.v*.012,dt,70,7)}}
+/* r859: enemy wind-up/lunge curve. Peak is at t=.14, which is 0.32s after atkT starts at -.18 — the same nextDelay as the ally hit reaction. Applied unsmoothed (s.atkE) so stepSpr cannot hide the strike. */
+R.atkE859=(t,L,d)=>{L=L||36;d=d||1;if(t<0){const k=ease(Math.min(1,(t+.18)/.18));return{dx:-16*d*k,lean:-.22*d*k,sy:1-.08*k,phase:'wind'}}if(t<.14){const k=easeOutBack(Math.min(1,t/.14));return{dx:lerp(-16,L,k)*d,lean:lerp(-.22,.16,k)*d,sy:1.04,phase:'strike'}}if(t<.36){const k=ease((t-.14)/.22);return{dx:L*d*(1-k),lean:.16*d*(1-k),sy:1+.04*(1-k),phase:'rec'}}return{dx:0,lean:0,sy:1,phase:'done'}};
 /* r310 perf: one reused live-enemy list per frame for the draw paths (was ~20 fresh C.alive() arrays a frame); same filter as C.alive() */
 const ALA=[];let ALF=-1;function ALV(){if(ALF!==R._fno){ALF=R._fno;ALA.length=0;const E=C.B.enemies;for(let i=0;i<E.length;i++){const e=E[i];if(e.hp>0&&!e.res)ALA.push(e)}}return ALA}
 /* r311: boss HP % lives in #bossNm; DOM text written only when the whole-number % (or the <25 tint) changes */
