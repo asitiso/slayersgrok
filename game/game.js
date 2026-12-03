@@ -12312,3 +12312,34 @@ html body input,html body textarea{-webkit-user-select:text!important;user-selec
 `;document.head.appendChild(st);
 G.r854ok=1;
 })();
+
+;(()=>{/* r855: 설정 > 그래픽 품질 and 프레임 can be tapped, take effect at once, and persist in slayers_set. Both rows were <span> segments inside #screen .sbody (overflow-y:auto, r731 touch-action:pan-y). 화질 wired only with a click property at insert, 프레임 only a one-shot click listener — on mobile WebKit a click on a non-button in a pan-y scroller is often never fired, so the gold highlight never moved (headless Chrome still delivers click, so a dispatchEvent(click) test passed). Also: .stpaper .card .row>div{background:none!important} wiped the .gqseg well; #fpinfo lacked the r526 pre-line wrap so the 프레임 blurb could run into the pills; .f overflow is visible so description text can sit over the pills on WebKit and steal the tap; pills were 22px tall. Fix (display/input only; no economy, no AQ numbers, no save format): document-level pointerup (10px-move cancel, same idea as r732) plus a click fallback so jsdom/keyboard still work; no click-property assignment. CSS restores the segment well (higher specificity), flex:none + z-index, 32px min height, pre-line + overflow:hidden + pointer-events:none on the label column so leftover text cannot eat taps. Values still go to G.set + localStorage slayers_set only; apply() and G.gov847set run immediately. */
+const S=()=>G.loadSet();
+const st=document.createElement('style');st.setAttribute('data-r','855');st.id='r855css';
+st.textContent=[
+'html body #screen .gqseg{display:flex;gap:4px;flex:none;position:relative;z-index:2;background:#0006!important;border:1px solid #8a6a3a!important;box-shadow:none!important;border-radius:14px;padding:2px;pointer-events:auto;touch-action:manipulation;-webkit-tap-highlight-color:transparent}',
+'html body #screen .gqseg span{display:flex;align-items:center;justify-content:center;min-width:36px;min-height:32px;padding:4px 9px;border-radius:11px;box-sizing:border-box;font:700 11px Maplestory,"Noto Sans KR",sans-serif;color:#d8c09a!important;cursor:pointer;pointer-events:auto;touch-action:manipulation;position:relative;z-index:1;background:transparent}',
+'html body #screen .gqseg span.on,html body #screen .stpaper .gqseg span.on{background:linear-gradient(#ffd877,#e09a2a)!important;color:#3a1a04!important;box-shadow:0 1px 0 #fff8 inset}',
+'html body #screen #gqrow .f,html body #screen #fprow .f,html body #screen #gqrow .gqinfo,html body #screen #fprow .gqinfo{pointer-events:none;overflow:hidden;min-width:0}',
+'html body #screen .gqinfo,html body #screen #gqinfo,html body #screen #fpinfo{white-space:pre-line}'
+].join('');document.head.appendChild(st);
+const gqInfo=()=>{const R=window.RENDER,m=(S().gq||'auto'),d=R&&R.dprLvl?R.dprLvl():1,q=(R&&R.qLvl)||0;
+ return m==='auto'?`기기 성능에 맞춰 자동 조절\n현재 해상도 ×${d}${q?` · 절감 ${q}단계`:''}`:m==='high'?`항상 최고 해상도 ×${d}\n자동 절감 끔`:`해상도 ×1 · 입자/외곽선 절감\n배터리 절약`};
+const fpInfo=()=>{const i=G.gov847i?G.gov847i():{mode:(S().fps||'auto'),eff:60};const cur=`현재 ${Math.round(i.eff||60)}프레임`;
+ return i.mode==='60'?`항상 최대 60프레임 (발열 ↑)\n${cur}`:i.mode==='30'?`항상 30프레임 (발열·배터리 ↓)\n${cur}`:`터치·연출 중 60, 가만히 두면 30프레임\n${cur}`};
+const save=s=>{try{localStorage.setItem('slayers_set',JSON.stringify(s))}catch(_){}};
+const paintGq=()=>{const m=S().gq||'auto';document.querySelectorAll('#gqrow [data-gq]').forEach(x=>x.classList.toggle('on',x.getAttribute('data-gq')===m));const i=document.getElementById('gqinfo');if(i)i.textContent=gqInfo()};
+const paintFp=()=>{const m=S().fps||'auto';document.querySelectorAll('#fprow [data-fp]').forEach(x=>x.classList.toggle('on',x.getAttribute('data-fp')===m));const i=document.getElementById('fpinfo');if(i)i.textContent=fpInfo()};
+const setGq=k=>{if(k!=='auto'&&k!=='high'&&k!=='save')return;const s=S();if(s.gq===k){paintGq();return}s.gq=k;save(s);try{window.RENDER&&RENDER.setQuality&&RENDER.setQuality(k)}catch(_){}paintGq()};
+const setFp=k=>{if(k!=='auto'&&k!=='60'&&k!=='30')return;const s=S();s.fps=k;save(s);try{G.gov847set&&G.gov847set(k)}catch(_){}paintFp()};
+G.setGq855=setGq;G.setFp855=setFp;
+const which=t=>{if(!t||!t.closest)return null;const g=t.closest('#gqrow [data-gq]');if(g)return {k:'gq',v:g.getAttribute('data-gq'),el:g};const f=t.closest('#fprow [data-fp]');if(f)return {k:'fp',v:f.getAttribute('data-fp'),el:f};return null};
+const apply=w=>{if(!w)return;if(w.k==='gq')setGq(w.v);else setFp(w.v)};
+let sx=0,sy=0,hold=null,moved=0;
+document.addEventListener('pointerdown',e=>{const w=which(e.target);if(!w)return;moved=0;hold=w;sx=e.clientX||0;sy=e.clientY||0},{passive:true});
+document.addEventListener('pointermove',e=>{if(!hold||moved)return;if(Math.hypot((e.clientX||0)-sx,(e.clientY||0)-sy)>10){moved=1;hold=null}},{passive:true});
+document.addEventListener('pointerup',e=>{const w=hold;hold=null;if(moved||!w)return;apply(w)},{passive:true});
+document.addEventListener('pointercancel',()=>{hold=null;moved=0},{passive:true});
+document.addEventListener('click',e=>{const w=which(e.target);if(w)apply(w)});
+G.r855ok=1;
+})();

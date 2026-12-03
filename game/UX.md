@@ -1307,7 +1307,7 @@ QA: qa618/r842.js (jsdom, G.noSave). r841.js는 r842가 회복 knob을 .5로 되
 - 증상(사용자): 메뉴 > 설정에서 그래픽 품질(자동/고화질/절약)과 프레임(자동/60/30 절전)이 골라지지 않는다.
 - 원인: 두 줄 모두 스크롤되는 설정 본문(`#screen .sbody`, r731 `touch-action:pan-y`) 안의 `<span>` 조각이다. 화질은 넣을 때 클릭 속성만 붙였고, 프레임은 한 번만 `click` 리스너를 붙였다. 모바일 웹킷에서는 세로 스크롤 영역 안의 버튼이 아닌 조각에 `click`이 안 떨어지는 경우가 많아, 골드 표시가 안 옮겨졌다. 헤드리스 크롬은 `click`을 그대로 보내서, 화면이 보인 뒤 `click`만 보내면 통과했다(실기기 확인은 아님. r853·r854와 같은 계열). 같이: 설정 테마 `.stpaper .card .row>div{background:none!important}`가 조각 트랙 배경을 지웠고, `#fpinfo`에는 r526의 `white-space:pre-line`이 없어 프레임 설명이 조각 쪽으로 줄바꿈됐으며, 설명 칸(`overflow:visible`) 글자가 웹킷에서 조각 위를 덮고 탭을 가로챌 수 있었고, 조각 높이는 22px뿐이었다.
 - 변경(`G.r855ok`, `G.setGq855`/`G.setFp855`): 문서에서 `pointerup`(r732처럼 10px 이상 움직이면 취소)과 `click` 보조를 듣는다. 값이 바뀌면 바로 적용되고(`R.setQuality` / `G.gov847set`) `slayers_set` 로컬 설정에만 남는다. CSS로 트랙 배경을 되돌리고, 조각은 `flex:none`+z-index, 최소 높이 32px, 설명 칸은 `pre-line`+`overflow:hidden`+`pointer-events:none`이라 글자가 탭을 먹지 않는다. 표시·입력만 바꿨다.
-- 안 바뀐 것: 경제 수치, 자동 화질(AQ) 기준, 전투, 저장 형식. 테스트는 `G.noSave`. 헤드리스 크롬 스크린샷: `/workspace/r855-settings/` 및 `/workspace/r855/settings_*.png` (실기기 아님). sw 캐시 v856.
+- 안 바뀐 것: 경제 수치, 자동 화질(AQ) 기준, 전투, 저장 형식. 테스트는 `G.noSave`. 헤드리스 크롬 스크린샷: `/workspace/r855-settings/` 및 `/workspace/r855/settings_*.png` (실기기 아님). r856이 먼저 커밋되어 캐시가 v857까지 올라간 뒤라, 이 수정은 sw 캐시 v858.
 - r856(전장 자동 화질이 해상도를 내리고 못 올리던 문제)과는 코드 원인이 다르다.
 
 ## r856 — 전장 캐릭터가 다시 뿌옇던 문제 (자동 화질이 바쁜 장면에서 해상도를 내리고 못 올리던 문제)
