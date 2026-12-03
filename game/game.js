@@ -12351,3 +12351,95 @@ G.r857ok=1;
 ;(()=>{/* r859: enemy-to-ally hit motion. Display only — the curve and unsmoothed pose live in render.js (R.atkE859, s.atkE, contact arc). This block only exposes the flag. No HP, cadence, audio, or economy changes. */
 G.r859ok=1;G.atkE859=(t,L,d)=>R.atkE859&&R.atkE859(t,L,d);
 })();
+
+;(()=>{/* r861: 편성 보유 동료 카드 — 정보와 스탯이 한눈에 보이게 (t243u). Display only. Root causes in the r124 grid + r607 CSS: (1) deployed (출전) cards had .rst4 set to visibility:hidden, so exactly the companions you care about showed no stars; (2) the card showed only name + stars + a 10px Lv chip, with no 공격 배율 and no 체력 at all (the old list card's "Lv.N · 공격 ×M" was dropped in the grid); (3) 83px-wide 4-column cards forced 9-11px text, and the 16px 'i' button was tiny and sat under the rarity badge. Now: 3 columns, name 13px, stars always visible (deployed too), 공격 ×배율 and 체력 rows (compMul, the same ×배율 as 동료 상세; 체력 is the real in-battle max HP, MAXHP*hp*(1+.1*(stars-1))*cHp842 as in buildAllies), Lv chip 11px, 24px 'i' with a larger hit area, 출전 ribbon moved to the portrait top so it no longer replaces the stars. Tapping a card still deploys/removes; the 'i' still opens 상세. Interaction (t245u): tapping an owned card now opens 동료 상세 instead of toggling deploy; deploy/해제 is a separate 배치 button on the card (own tap target, does not open 상세); unowned cards keep the original 소환에서 획득하세요 toast. The old 'i' glyph stays in the DOM (tests/[data-det]) but is hidden since the whole card now opens 상세. Same party mutation as the old tog (splice/push, max 4, buildAllies, refreshMax). No balance, economy or save change. */
+const C=G.C,K=D.COMPS;
+const st=document.createElement('style');st.id='st861';
+st.textContent=`
+html body #screen .rgrid{grid-template-columns:repeat(3,1fr)!important;gap:7px!important}
+html body #screen .rgrid .rcard{padding:5px 3px 6px!important}
+html body #screen .rgrid .rcard>img:first-child{height:70px!important}
+html body #screen .rgrid .rcard b{font-size:13px!important;margin-top:2px!important}
+html body #screen .rgrid .rcard.own .rst4,html body #screen .rgrid .rcard.own.inP>.rst4{visibility:visible!important;height:auto!important;font-size:12px!important;line-height:15px!important;color:#ffd77a!important}
+html body #screen .rgrid .rcard.own .rst4 i{font-style:normal;color:#b9a784!important}
+html body #screen .rgrid .rcard .rg{font-size:10px!important;line-height:15px!important}
+html body #screen .rgrid .rcard>.fd{width:21px!important;height:21px!important}
+html body #screen .rgrid .rcard .lv442{font-size:12px!important;top:56px!important;right:5px!important;padding:1px 5px!important;background:#000c!important;color:#fff!important}
+html body #screen .rgrid .rcard .di{display:none!important}
+html body #screen .rgrid .rcard>.dep607{top:4px!important;bottom:auto!important;left:50%!important;font-size:11px!important;line-height:15px!important;padding:0 7px 0 5px!important}
+html body #screen .rgrid .rcard.cn512::after{display:none!important}
+html body #screen .rgrid .rcard .bdp861{display:block;width:100%;box-sizing:border-box;margin-top:4px;min-height:30px;padding:0 4px;border-radius:8px;text-align:center;font:900 14px/28px Maplestory,sans-serif;letter-spacing:0;color:#2a1600;background:linear-gradient(#ffd96a,#e09a1e);border:1.5px solid #fff0b0;box-shadow:0 1px 3px #000a;cursor:pointer;pointer-events:auto;position:relative;z-index:7;-webkit-tap-highlight-color:transparent}
+html body #screen .rgrid .rcard .bdp861.off{color:#fff;background:linear-gradient(#a85a4a,#6e2a22);border-color:#e8a090;text-shadow:0 1px 0 #000}
+html body #screen .rgrid .rcard .sx861{display:flex;flex-direction:column;gap:1px;width:100%;margin-top:3px;padding:3px 5px;box-sizing:border-box;background:#0009;border-radius:6px;font:800 12px/16px Maplestory,sans-serif;color:#fff;pointer-events:none}
+html body #screen .rgrid .rcard .sx861 span{display:flex;justify-content:space-between;gap:4px;white-space:nowrap;text-shadow:0 1px 0 #000}
+html body #screen .rgrid .rcard .sx861 em{font-style:normal;font-weight:700;color:#d8cdb2}
+html body #screen .rgrid .rcard .sx861 .sa b{font-size:12px!important;color:#ffb066!important;margin:0!important;text-shadow:0 1px 0 #000!important}
+html body #screen .rgrid .rcard .sx861 .sh b{font-size:12px!important;color:#9af0a8!important;margin:0!important;text-shadow:0 1px 0 #000!important}
+`;
+document.head.appendChild(st);
+const hp=k=>{const c=K.find(x=>x.k==k);return C.MAXHP()*c.hp*(1+.1*((C.S().comps[k]||1)-1))*C.cHp842(k)};
+const paint=()=>{const sc=document.getElementById('screen');if(!sc||G.screen!=='party')return;
+ sc.querySelectorAll('.rgrid .rcard.own[data-c]').forEach(n=>{const k=n.dataset.c;if(!K.find(x=>x.k==k))return;
+  const a='×'+C.compMul(k).toFixed(2),h=fmt(Math.round(hp(k))),key=a+'|'+h;let s=n.querySelector(':scope>.sx861');
+  if(!s){s=document.createElement('div');s.className='sx861'}
+  if(s.dataset.k!==key){s.dataset.k=key;s.innerHTML=`<span class=sa><em>공격</em><b>${a}</b></span><span class=sh><em>체력</em><b>${h}</b></span>`}
+  if(s.parentNode!==n)n.appendChild(s);
+  const inP=C.S().party.includes(k);let bt=n.querySelector(':scope>.bdp861');
+  if(!bt){bt=document.createElement('span');bt.className='bdp861';bt.setAttribute('role','button')}
+  bt.classList.toggle('off',inP);const t=inP?'해제':'배치';if(bt.textContent!==t){bt.textContent=t;bt.setAttribute('aria-label',(K.find(x=>x.k==k).n)+' '+t)}
+  if(bt.parentNode!==n||bt!==n.lastElementChild)n.appendChild(bt)});
+ sc.querySelectorAll('.rgrid .rcard:not(.own)>.sx861,.rgrid .rcard:not(.own)>.bdp861').forEach(x=>x.remove());
+ const ps=sc.querySelector('.pstage .pst');if(ps&&!ps.dataset.h861){ps.dataset.h861=1;ps.textContent='캐릭터 탭: 해제 · 카드 탭: 상세 · 배치 버튼: 출전'}};
+const toggle=k=>{const s=C.S();if(!s.comps[k])return;const i=s.party.indexOf(k);if(i>=0)s.party.splice(i,1);else if(s.party.length<4)s.party.push(k);else return toast('최대 4명');C.buildAllies();C.refreshMax();renderScreen()};
+document.addEventListener('click',e=>{if(G.screen!=='party')return;const t=e.target&&e.target.closest?e.target.closest('#screen .rgrid .rcard.own[data-c]'):null;if(!t||!K.find(x=>x.k==t.dataset.c))return;e.stopPropagation();e.preventDefault();const k=t.dataset.c;if(e.target.closest('.bdp861')){try{play('click')}catch(_){}toggle(k)}else compDetail(k)},true);
+const rs=renderScreen;renderScreen=function(){const r=rs.apply(this,arguments);try{paint()}catch(_){}return r};
+setInterval(()=>{try{paint()}catch(_){}},600);
+G.r861ok=1;G.paint861=paint;
+})();
+
+;(()=>{/* r861 (t247u): 동료 상세 — 능력치를 공격력·체력·방어·공격 속도·고유 스킬로 나누고, 게임이 이미 계산하는 값만 기본/성급/레벨(/각성/스킬 레벨)로 분해해 보여준다. Display only: every factor is read from the same formulas the game uses (C.compMul = mul x (1+.1(★-1)) x (1+R842.comp.atk(Lv-1)) x (1+.08(스킬Lv-1)) x (1+.15 각성); max HP = C.MAXHP x hp x (1+.1(★-1)) x C.cHp842; damage reduction = min(redCap, 방어/200 + 망토 + C.cDef842) as in enemyAttack). Any leftover ratio between the product of the shown factors and C.compMul is shown as 기타 so the breakdown always multiplies out to the real number. No stat, cost or save change. */
+const C=G.C,K=D.COMPS;
+const st=document.createElement('style');st.id='st861b';
+st.textContent=`
+.cdet .cx861{margin:8px 0 2px;padding:7px 8px;border-radius:10px;background:#0a0604c0;border:1px solid #6a4e2a;text-align:left}
+.cdet .cx861 .cxh{font:900 13px Maplestory,sans-serif;color:#ffd77a;margin-bottom:5px}
+.cdet .cx861 .cxh small{font:700 11px Maplestory,sans-serif;color:#b9a784;margin-left:6px}
+.cdet .cx861 .cxr{padding:5px 0 6px;border-top:1px solid #ffffff1a}
+.cdet .cx861 .cxr:first-of-type{border-top:0}
+.cdet .cx861 .cxt{display:flex;align-items:baseline;gap:6px;font:800 13px Maplestory,sans-serif;color:#fff}
+.cdet .cx861 .cxt span{flex:0 0 auto;padding-left:6px;border-left:3px solid var(--cc,#ffb066)}
+.cdet .cx861 .cxt b{margin-left:auto;font:900 16px Maplestory,sans-serif;color:var(--cc,#ffb066)}
+.cdet .cx861 .cxt em{font:700 11px Maplestory,sans-serif;font-style:normal;color:#c8bca0}
+.cdet .cx861 .cxf{display:flex;flex-wrap:wrap;gap:3px 4px;margin-top:3px}
+.cdet .cx861 .cxf u{text-decoration:none;font:700 11px/16px Maplestory,sans-serif;color:#e8dcc0;background:#ffffff14;border-radius:5px;padding:0 5px;white-space:nowrap}
+.cdet .cx861 .cxf u i{font-style:normal;color:#ffd77a;font-weight:900}
+.cdet .cx861 .cxn{margin-top:4px;font:700 11px/15px Maplestory,sans-serif;color:#9fd8ff}
+.cdet .cx861 .cxd{margin-top:3px;font:700 11px/15px Maplestory,sans-serif;color:#b9a784}
+html body .modal .card.cd861{max-height:calc(100% - 12px)!important;overflow-y:auto!important;overflow-x:hidden!important;touch-action:pan-y;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+`;
+document.head.appendChild(st);
+const f2=v=>'×'+v.toFixed(2),pc=v=>(Math.round(v*1000)/10)+'%';
+const calc=k=>{const c=K.find(x=>x.k==k),s=C.S(),R=C.R842.comp,own=!!s.comps[k],stars=s.comps[k]||1,lv=(s.clv||{})[k]||1,aw=(s.caw||{})[k]||0,sk=(s.csk||{})[k]||1;
+ const fs=1+.1*(stars-1),fl=1+R.atk*(lv-1),fk=1+.08*(sk-1),fa=1+.15*aw,fz=1+.01*(((s.facLv||{})[c.fac])||0),fr=C.rarMul?C.rarMul(k):1,ft=typeof G.COMP_TRIM=='number'?G.COMP_TRIM:1,tot=C.compMul(k),prod=c.mul*fs*fl*fk*fa*fz*fr*ft,other=prod>0?tot/prod:1;
+ const hs=1+.1*(stars-1),hl=C.cHp842(k),base=C.MAXHP(),hpT=base*c.hp*hs*hl;
+ const sd=C.stat('def')/200,cape=C.sec842('cape'),cd=C.cDef842(k),redT=Math.min(C.R842.redCap,sd+cape+cd);
+ return{c,own,stars,lv,aw,sk,fs,fl,fk,fa,fz,fr,ft,tot,other,dmg:C.ATK()*tot*(1+C.sec842('tiara')),hs,hl,base,hpT,sd,cape,cd,redT,R}};
+const html=k=>{const v=calc(k),c=v.c,SK=(D.CSKI||{})[k];
+ const chip=(a,b)=>`<u>${a} <i>${b}</i></u>`;
+ const atkF=chip('기본',f2(c.mul))+chip('성급 ★'+v.stars,f2(v.fs))+chip('레벨 Lv.'+v.lv,f2(v.fl))+(v.sk>1?chip('스킬 Lv.'+v.sk,f2(v.fk)):'')+(v.aw>0?chip('각성 ◆'+v.aw,f2(v.fa)):'')+(Math.abs(v.fz-1)>.0005?chip('세력 강화',f2(v.fz)):'')+(Math.abs(v.fr-1)>.0005?chip('등급 강화',f2(v.fr)):'')+(Math.abs(v.ft-1)>.0005?chip('전투 보정',f2(v.ft)):'')+(Math.abs(v.other-1)>.0005?chip('기타',f2(v.other)):'');
+ const hpF=chip('리나 최대체력',fmt(Math.round(v.base)))+chip('동료 체력비',f2(c.hp))+chip('성급 ★'+v.stars,f2(v.hs))+chip('레벨 Lv.'+v.lv,f2(v.hl));
+ const defF=chip('동료 레벨 Lv.'+v.lv,'+'+pc(v.cd)+(v.cd>=v.R.defCap-1e-9?' (상한)':''))+chip('방어 스탯','+'+pc(v.sd))+(v.cape>0?chip('망토','+'+pc(v.cape)):'');
+ const cp=C.R842.comp,traits=[c.aoe?'광역 공격(대상 여럿이면 타당 ×0.6)':'',c.healer?'아군 회복':''].filter(Boolean).join(' · ');
+ return `<div class=cx861><div class=cxh>상세 능력치<small>${v.own?'기본 · 성급 · 레벨':'미보유 · ★1 / Lv.1 기준'}</small></div>
+ <div class=cxr style="--cc:#ffb066"><div class=cxt><span>공격력</span><em>1타 약 ${fmt(Math.round(v.dmg))}</em><b>${f2(v.tot)}</b></div><div class=cxf>${atkF}</div></div>
+ <div class=cxr style="--cc:#9af0a8"><div class=cxt><span>체력</span><em>최대</em><b>${fmt(Math.round(v.hpT))}</b></div><div class=cxf>${hpF}</div></div>
+ <div class=cxr style="--cc:#8fc8ff"><div class=cxt><span>방어 (피해 감소)</span><em>동료 분 · 합계 ${pc(v.redT)} (상한 ${pc(C.R842.redCap)})</em><b>+${pc(v.cd)}</b></div><div class=cxf>${defF}</div></div>
+ <div class=cxr style="--cc:#9ae8ff"><div class=cxt><span>공격 속도</span><em>성장 없음</em><b>${f2(c.spd)}</b></div><div class=cxf>${chip('기본',f2(c.spd))}</div></div>
+ <div class=cxr style="--cc:#ffd77a"><div class=cxt><span>고유 스킬</span><em>${SK?SK[1]+' · Lv.'+v.sk+'/10':'고유 마법'}</em></div><div class=cxd>${c.d}${traits?' · '+traits:''}${SK?' · 스킬 Lv당 공격 +8%':''}</div></div>
+ <div class=cxn>레벨 업 시(Lv.${v.lv}→${v.lv+1}): 공격 +${pc(cp.atk)} · 체력 +${pc(cp.hp)} · 피해 감소 +${pc(cp.def)}${v.cd>=cp.defCap-1e-9?'(상한 도달)':''}</div></div>`};
+const od=compDetail;compDetail=function(k){const r=od.apply(this,arguments);try{if(typeof k!=='string'||!K.find(x=>x.k==k))return r;
+ const m=[...document.querySelectorAll('.cdet')].pop();if(!m||m.querySelector('.cx861'))return r;
+ const cd=m.closest('.card');if(cd)cd.classList.add('cd861');const h=document.createElement('div');h.innerHTML=html(k);const box=h.firstElementChild,anchor=m.querySelector('.cxs');
+ if(anchor)anchor.after(box);else{const r0=m.querySelector('.srow2');r0?r0.before(box):m.appendChild(box)}}catch(e){console.warn(e)}return r};
+G.r861bok=1;G.cdCalc861=calc;
+})();
