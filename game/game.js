@@ -12501,4 +12501,18 @@ if(pn&&typeof openSheet==='function'){
   G.openSheet862=openSheet;
 }}
 G.r862ok=1;G.scrollMem862=()=>({mem:JSON.parse(JSON.stringify(mem))});
+})();;(()=>{/* r863: boss fights hit back (t249s2018 option C / probe O3, user t250u). Stage bosses barely swung: a 브레이크 kept them stunned 3.5s, boss freeze/stun from skills stacked on top, and a stunned boss also cancelled its telegraph, so a fitting party took ~3 boss swings (Lina min HP ~83%, 3-4). Field waves (r860), enemy HP, rewards, economy and the save format are untouched; field mobs are not modified.
+ (1) 브레이크: when C.ev.grog fires the boss stun (e.st.stun) is capped at C.R863.grogStun = 1.5s. e.grog / C.BRK.dur stay 3.5s, so the gauge, the 그로기 pill and the +50% damage window still last 3.5s; only the part where the boss cannot swing is shorter.
+ (2) Skill/ally 빙결(frz)·기절(stun) on a non-world boss outside 그로기: duration x C.R863.stMul (.5) on top of the existing boss x.5 in C.stApply.
+ (3) Telegraph AoE: C.TELE.first 4.5 -> 3, C.TELE.cd 7.5 -> 6 (wind 1.4, mul 2.6 unchanged).
+ (4) Boss stats, applied once per boss on the first tick it is on the field (before enrage, which still stacks spd x1.3 / atk x1.15 at 50% HP): stage boss spd x1.4; world boss (e.wb) atk x2.3 spd x1.3; 보스 러시 (e.brb) atk x2.5 spd x1.4; dungeon/tower/전직 시련 boss (e.rbb) atk x1.6 spd x1.4 and first swing timer e.t = 0 (was -.8).
+ Same hooks and order as the approved headless sim (/workspace/boss-probe/bp.js variant O3). e.v863 is a runtime-only flag on the enemy object (enemies are not saved). */
+const C=G.C,B=C.B;
+const K=C.R863={grogStun:1.5,stMul:.5,teleFirst:3,teleCd:6,stage:{spd:1.4},wb:{atk:2.3,spd:1.3},rush:{atk:2.5,spd:1.4},rb:{atk:1.6,spd:1.4,t0:0}};
+C.TELE.first=K.teleFirst;C.TELE.cd=K.teleCd;
+{const og=C.ev.grog;C.ev.grog=function(e){if(e&&e.st&&e.st.stun)e.st.stun.t=Math.min(e.st.stun.t,K.grogStun);return og&&og.apply(this,arguments)}}
+{const os=C.stApply;C.stApply=function(e,k,d){const r=os.apply(this,arguments);if(e&&e.boss&&!e.wb&&(k=='frz'||k=='stun')&&e.st&&e.st[k]&&!(e.grog>0))e.st[k].t*=K.stMul;return r}}
+C.grp863=e=>e.wb?'wb':e.brb?'rush':e.rbb?'rb':'stage';
+{const ot=C.tick;C.tick=function(){for(const e of B.enemies){if(!e.boss||e.v863)continue;e.v863=1;const m=K[C.grp863(e)];if(m.spd)e.spd*=m.spd;if(m.atk)e.atk*=m.atk;if(m.t0!=null)e.t=m.t0}return ot.apply(this,arguments)}}
+G.r863ok=1;
 })();
