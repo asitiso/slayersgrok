@@ -12446,3 +12446,59 @@ const od=compDetail;compDetail=function(k){const r=od.apply(this,arguments);try{
  const cd=m.closest('.card');if(cd)cd.classList.add('cd861');const h=document.createElement('div');h.innerHTML=html(k);const box=h.firstElementChild,anchor=m.querySelector('.cxs');
  if(anchor)anchor.after(box);else{const r0=m.querySelector('.srow2');r0?r0.before(box):m.appendChild(box)}}catch(e){console.warn(e)}return r};
 G.r861bok=1;G.cdCalc861=calc;})();
+
+;(()=>{/* r862: keep the scroll position. Every menu screen is rebuilt by assigning #screen innerHTML (shell() makes a fresh .sbody at scrollTop 0), and closeScreen() empties it, so any button that re-rendered the screen (sort, claim, buy, enhance, preset, nav tap on the open screen, reopening from the menu) sent a long screen back to the top and the player had to scroll down again to the thing they were touching. One observer on #screen instead of per-button patches: the live .sbody scrollTop is tracked, and when .sbody is replaced for the same screen (G.screen unchanged) the old offset is put on the new body before paint; when a screen is left (closeScreen / another screen) its offset is remembered per screen id and restored if that screen is reopened within 2 minutes. A deliberate tab change (any G.xxT tab key, e.g. shT/bgT/suT/ptT/cdT/acT/mlT/paT/rlT/mqT/ttT) is part of the saved signature, so a different tab starts at the top as before, and the tab handlers that set scrollTop=0 still win. The ▦ menu popup (#menuPop > #mgrid scrolls, r818) is display:none while closed, which WebKit resets, so its offset is saved when it closes and put back when it opens; the bottom 단련/장비/미션 sheet (#panel) keeps one offset per tab, restored on reopen/return and reset to the top on a switch to a tab not visited in the last 2 minutes. Display/input only: no state, economy, balance or save-format change; no click handlers touched. */
+const TTL=120000,mem={},now=()=>Date.now();
+const scr=document.getElementById('screen');
+if(scr&&typeof MutationObserver==='function'){
+  const tabG=()=>{try{return Object.keys(G).filter(k=>/^[a-z]{2,4}(T|Tab)$/.test(k)&&typeof G[k]!=='function').sort().map(k=>k+'='+G[k]).join('|')}catch(_){return ''}};
+  /* tab state: G.xxT / G.xxTab keys (compared only when the same screen is rebuilt in place, since opening another screen can create its own default key) and the highlighted tab of every tab bar in the body, by position rather than label so a changing count in a label is not a tab change (compared on reopen too) */
+  const tabDom=el=>{try{return [...el.querySelectorAll('[class*=tabs]>.on,[class*=tabs]>.sel,[class*=tabs]>.act')].map(e=>(e.parentNode.className+':'+[...e.parentNode.children].indexOf(e))).join('|')}catch(_){return ''}};
+  let cur=null,want=null;
+  const body=()=>scr.querySelector('.sbody');
+  const apply=(el,top)=>{want={el,top};const go=()=>{if(!want||want.el!==el||!el.isConnected)return;if(Math.abs(el.scrollTop-want.top)>1)el.scrollTop=want.top};go();if(cur&&cur.el===el)cur.top=el.scrollTop;requestAnimationFrame(()=>{go();setTimeout(()=>{go();if(want&&want.el===el)want=null},250)})};
+  const sync=()=>{
+    const el=body(),k=G.screen;
+    if(cur&&el===cur.el)return;
+    if(cur)mem[cur.key]={top:cur.top,dom:cur.dom,t:now()};
+    const prev=cur;cur=null;want=null;
+    if(!el||!k)return;
+    const g=tabG(),dom=tabDom(el);let top=0;
+    if(prev&&prev.key===k){if(prev.g===g&&prev.dom===dom)top=prev.top}
+    else{const m=mem[k];if(m&&m.dom===dom&&now()-m.t<TTL)top=m.top}
+    cur={el,key:k,g,dom,top:0};
+    if(top>0)apply(el,top);
+  };
+  /* programmatic or just-finished scrolls may not have fired their scroll event yet: read the live offset right before any rebuild */
+  const snap=()=>{try{if(cur&&cur.el.isConnected)cur.top=cur.el.scrollTop}catch(_){}};
+  [['renderScreen',()=>renderScreen,f=>{renderScreen=f}],['closeScreen',()=>closeScreen,f=>{closeScreen=f}],['openScreen',()=>openScreen,f=>{openScreen=f}]].forEach(([n,get,set])=>{const o=get();if(typeof o!=='function')return;set(function(){snap();return o.apply(this,arguments)})});
+  new MutationObserver(sync).observe(scr,{childList:true});
+  scr.addEventListener('scroll',e=>{if(cur&&e.target===cur.el)cur.top=e.target.scrollTop},true);
+  ['touchstart','wheel','pointerdown'].forEach(t=>scr.addEventListener(t,()=>{want=null},{capture:true,passive:true}));
+  sync();
+}
+/* ▦ menu popup: remember #mgrid scroll across close/open (display:none resets it on WebKit) */
+{const pop=document.getElementById('menuPop'),mg=document.getElementById('mgrid');
+if(pop&&mg&&typeof MutationObserver==='function'){
+  let top=0,t0=0,was=pop.classList.contains('on');
+  mg.addEventListener('scroll',()=>{if(pop.classList.contains('on'))top=mg.scrollTop},{passive:true});
+  new MutationObserver(()=>{const on=pop.classList.contains('on');if(on===was)return;was=on;
+    if(!on){t0=now();return}
+    if(top>0&&now()-t0<TTL){mg.scrollTop=top;requestAnimationFrame(()=>{if(pop.classList.contains('on')&&Math.abs(mg.scrollTop-top)>1)mg.scrollTop=top})}else top=0
+  }).observe(pop,{attributes:true,attributeFilter:['class']});
+}}
+/* bottom sheet (#panel): one offset per tab */
+{const pn=document.getElementById('panel');
+if(pn&&typeof openSheet==='function'){
+  const pm={};let pk=G.tab,pt=0;
+  pn.addEventListener('scroll',()=>{if(G.tab===pk)pt=pn.scrollTop},{passive:true});
+  const oo=openSheet;openSheet=function(t){
+    const from=pk;if(from&&from!=='battle')pm[from]={top:Math.max(pt,0),t:now()};
+    const r=oo.apply(this,arguments);
+    const to=G.tab;pk=to;pt=0;
+    if(to&&to!=='battle'){const m=pm[to],top=m&&now()-m.t<TTL?m.top:0;pn.scrollTop=top;pt=pn.scrollTop}
+    return r};
+  G.openSheet862=openSheet;
+}}
+G.r862ok=1;G.scrollMem862=()=>({mem:JSON.parse(JSON.stringify(mem))});
+})();
