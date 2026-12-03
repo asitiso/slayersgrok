@@ -12027,7 +12027,7 @@ C.refAtk842=i=>K().ref.a0*Math.pow(K().ref.ga,i);C.refHp842=i=>K().ref.h0*Math.p
 C.gIdx842=i=>Math.sqrt(C.ATK()/C.refAtk842(i)*C.MAXHP()/C.refHp842(i));
 C.refEn842=i=>Math.max(0,(i-15)*.8);C.refClv842=i=>1+Math.max(0,(i-10)*.9);
 {const os=C.spawn;C.spawn=function(){const r=os.apply(this,arguments);try{const R=K().ref;if(R.on&&!B.rb&&!B.wb&&!B.br){const i=C.S().si,m=G.d825?G.d825(i):{fa:1,ba:1},h=C.refHp842(i);
-  B.enemies.forEach(e=>{if(e.tg||e.wb)return;e.atk=(e.boss?R.bA*h*m.ba:(i<7&&R.fA1?R.fA1:R.fA)*h*(e.q||1)*(e.el?1.6:1)*m.fa)*C.atkMul857(i)})}}catch(_){}return r}}
+  B.enemies.forEach(e=>{if(e.tg||e.wb)return;e.atk=(e.boss?R.bA*h*m.ba:(i<7&&R.fA1?R.fA1:R.fA)*h*(e.q||1)*(e.el?1.6:1)*m.fa*(C.lerp860?C.lerp860(1,C.R860.atk,i):1))*C.atkMul857(i)})}}catch(_){}return r}}
 const SEC={staff:['주무기','공격력 전담'],orb:['주문 피해','+{v}%',100],ring:['치명타','+{v}%p',1],tiara:['동료 공격력','+{v}%',100],cape:['받는 피해 감소','-{v}%p',100],boots:['회피','+{v}%p',100],amulet:['회복량','+{v}%',100],glove:['막기','+{v}%p',100]};
 G.sec842txt=(slot,n)=>{const d=SEC[slot];if(!d)return '';const per=(K().sec[slot]||0)*(d[2]||0),v=x=>(Math.round(x*per*10)/10);const t=d[2]?`${d[0]} <b>${d[1].replace('{v}',v(n))}</b> ▶ <b style="color:#7dff8a">${n>=15?'MAX':d[1].replace('{v}',v(n+1))}</b>`:`${d[0]} · ${d[1]}`;return `<div class=sec842 style="text-align:center;font-size:12px;opacity:.85;margin-top:2px">보조 효과 · ${t}</div>`};
 /* weakest growth axis vs the curve at the current stage → hint text */
@@ -12350,4 +12350,8 @@ G.r857ok=1;
 
 ;(()=>{/* r859: enemy-to-ally hit motion. Display only — the curve and unsmoothed pose live in render.js (R.atkE859, s.atkE, contact arc). This block only exposes the flag. No HP, cadence, audio, or economy changes. */
 G.r859ok=1;G.atkE859=(t,L,d)=>R.atkE859&&R.atkE859(t,L,d);
+})();
+;(()=>{/* r860: spells x1.6 in field waves (ramped 1-1 -> 1-7 by C.r860), paired with basic attacks x.85 in core allyAttack. Stage bosses, world boss and B.rb runs (tower, dungeon, rush) untouched. */
+const oc=C.castSpell;const cs=function(sp,...r){if(sp&&sp.mul&&C.stage860()){const m=C.lerp860(1,C.R860.spell,C.S().si);if(m!==1){sp=Object.assign({},sp);sp.mul*=m}}return oc.call(this,sp,...r)};cs.toString=()=>oc.toString();C.castSpell=cs;
+G.r860ok=1;
 })();

@@ -27,6 +27,10 @@ C.R842={en:[.15,.14,.12,.11,.10,.09,.08,.07,.06,.05,.05,.04,.04,.03,.03],
  waveHeal:.5,wipeRetreat:2,
  /* r857: enemy ATK x(atk0+atkPer*stage index; 1-1=0). Damage-reduction cap was .6. Tower/dungeon ATK x is D.BAL.d825 tw/dun.atk. */
  redCap:.4,atk0:1.3,atkPer:.05};
+/* r860: wave threat. Ramp r(i)=0 at 1-1 -> 1 at 1-7 so early growth stays fast. Field-wave mobs swing sooner and more often with ATK x1.1, and in field waves basic attacks x.85 / spells x1.6 so skills matter. Stage bosses, world boss and B.rb runs keep the old numbers. */
+C.R860={spd:1.3,t0a:-.2,t0b:.3,t0r:-.4,atk:1.1,basic:.85,spell:1.6,ramp:6};
+C.r860=i=>Math.min(1,Math.max(0,i|0)/C.R860.ramp);C.lerp860=(a,b,i)=>a+(b-a)*C.r860(i);
+C.stage860=()=>!B.wb&&!B.rb&&!B.boss;
 C.atkMul857=i=>C.R842.atk0+C.R842.atkPer*Math.max(0,i|0);
 C.enMul=n=>{n=Math.max(0,Math.min(15,n|0));let m=1;for(let i=0;i<n;i++)m+=C.R842.en[i]||0;return m};
 C.sec842=k=>{const it=S.gear&&S.gear[k];return it?(it.en||0)*(C.R842.sec[k]||0):0};
@@ -92,7 +96,7 @@ C.wipe842=()=>{const w=S.wp842&&S.wp842.si===S.si?S.wp842:(S.wp842={si:S.si,n:0}
 const reviveAll=(p,q)=>B.allies.forEach(a=>{if(a.dead){a.dead=false;a.hp=a.max*p}else a.hp=Math.min(a.max,a.hp+a.max*(q==null?p:q))});
 C.spawn=()=>{B.enemies=[];const i=S.si,mh=C.mobHP(i),ma=f(BAL.mobATK,i),fr=k=>i<7?1+((k||1)-1)*(i+1)/8:(k||1)/* r654 stage/field-only toughness; eased in over chapter 1 for a solo new Lina */;
   if(B.boss){const pl=D.BOSSPLAN[Math.floor(i/7)],b=D.BOSSES[pl[i%7==6?1:0]];const h=mh*BAL.bossHP*(i<7?.55+.45*i/7:1)*(b.s||1)*(i%7==6?BAL.chBoss:1)*fr(BAL.stBossHP);B.enemies.push({fac:b.fac,n:b.n,img:b.img,sc:b.sc,max:h,hp:h,atk:ma*BAL.bossATK*fr(BAL.stBossATK),spd:.7,t:-.8,boss:1});B.timer=BAL.bossTime}
-  else{const n=BAL.swarm[0]+Math.floor(C.rand()*(BAL.swarm[1]-BAL.swarm[0]+1)),q=3/n;for(let j=0;j<n;j++){const pool=D.FIELDMON[D.FIELDS[i%D.FIELDS.length]].map(k=>D.MONS.find(x=>x.k==k)),m=pick(pool),h=mh*m.h/100*q*BAL.swarmHP*fr(BAL.fieldHP);B.enemies.push({res:j>=C.CAP?1:0,fac:m.fac,sc:m.sc,n:m.n,img:m.img,max:h,hp:h,atk:ma*q*fr(BAL.fieldATK),spd:.6+C.rand()*.3,t:-.6-C.rand()*.6,j,q})}if(n>=3&&C.rand()<.45){const e=B.enemies[B.enemies.length-n+1+Math.floor(C.rand()*(Math.min(n,C.CAP)-1))];if(e&&!e.boss){e.el=1;e.max*=3.5;e.hp=e.max;e.atk*=1.6}}}
+  else{const n=BAL.swarm[0]+Math.floor(C.rand()*(BAL.swarm[1]-BAL.swarm[0]+1)),q=3/n;for(let j=0;j<n;j++){const pool=D.FIELDMON[D.FIELDS[i%D.FIELDS.length]].map(k=>D.MONS.find(x=>x.k==k)),m=pick(pool),h=mh*m.h/100*q*BAL.swarmHP*fr(BAL.fieldHP);B.enemies.push({res:j>=C.CAP?1:0,fac:m.fac,sc:m.sc,n:m.n,img:m.img,max:h,hp:h,atk:ma*q*fr(BAL.fieldATK),spd:(.6+C.rand()*.3)*C.lerp860(1,C.R860.spd,i),t:C.lerp860(-.6,C.R860.t0a,i)-C.rand()*C.lerp860(.6,C.R860.t0b,i),j,q})}if(n>=3&&C.rand()<.45){const e=B.enemies[B.enemies.length-n+1+Math.floor(C.rand()*(Math.min(n,C.CAP)-1))];if(e&&!e.boss){e.el=1;e.max*=3.5;e.hp=e.max;e.atk*=1.6}}}
   emit('spawn')};
 C.hitEnemy=(e,dmg,crit,src)=>{if(e.hp<=0)return;dmg*=C.facMul(src,e);if(e.wb){if(!B.wb)return;B.wb.dmg+=dmg;e.hp-=dmg;if(e.hp<e.max*.02){e.hp=e.max;B.wb.ph=(B.wb.ph||1)+1;emit('toast','해룡왕이 분노한다! 페이즈 '+B.wb.ph)}emit('hit',e,dmg,crit);return}e.hp-=dmg;emit('hit',e,dmg,crit);if(e.hp<=0)kill(e)};
 function kill(e){const i=S.si,q=e.q||1,g=C.goldKill(i)*(e.boss?15:q)*(e.el?4:1),x=C.expKill(i)*(e.boss?10:q)*(e.el?3:1);C.addGold(g);C.gainExp(x);S.kills++;if(e.img){S.seen=S.seen||{};S.seen[e.img]=1}C.mAdd('kill');
@@ -108,7 +112,7 @@ C.selectStage=i=>{if(!(i>=0)||i>S.maxSi||i>=D.FIELDS.length)return;S.si=i;S.wave
 const crit=()=>C.rand()*100<C.stat('crit');
 function allyAttack(a){const al=C.alive();if(!al.length)return;emit('atk',a);
   if(a.c&&a.c.healer){const low=C.aliveAllies().sort((x,y)=>x.hp/x.max-y.hp/y.max)[0];if(low&&low.hp<low.max*.75){const h=low.max*.08*(1+C.sec842('amulet'));low.hp=Math.min(low.max,low.hp+h);emit('heal',low,h);return}}
-  const tg=a.c&&a.c.aoe?al:[al[0]],cm=a.c?1+C.sec842('tiara'):1;tg.forEach(t=>{const c=crit();C.hitEnemy(t,C.ATK()*a.mul*cm*rnd(.9,1.1)*(c?2:1)*(tg.length>1?.6:1),c,a)})}
+  const tg=a.c&&a.c.aoe?al:[al[0]],cm=a.c?1+C.sec842('tiara'):1;tg.forEach(t=>{const c=crit();C.hitEnemy(t,C.ATK()*a.mul*cm*(C.stage860()?C.lerp860(1,C.R860.basic,S.si):1)*rnd(.9,1.1)*(c?2:1)*(tg.length>1?.6:1),c,a)})}
 function enemyAttack(e){const al=C.aliveAllies();if(!al.length)return;const t=C.rand()<C.R841.lina?al[0]:pick(al);emit('eatk',e);
   /* r842: damage reduction = 방어 stat + 망토 강화 + (companions) 동료 레벨; 장화 → 회피, 장갑 → 막기 */const red=Math.min(C.R842.redCap,C.stat('def')/200+C.sec842('cape')+(t.c?C.cDef842(t.k):0)),dg=BAL.dodge+C.sec842('boots'),bl=BAL.block+C.sec842('glove');
   let d=Math.max(1,e.atk*(1-red)*rnd(.85,1.15)),kind='';const r=C.rand();if(r<dg){d=0;kind='miss'}else if((t.k=='gourry'||t.k=='zelgadis')&&r<dg+BAL.parry){d=0;kind='parry'}else if(r<dg+BAL.parry+bl){d*=.4;kind='block'}t.hp-=d;emit('dmgAlly',t,d,kind);if(t.hp<=0){t.hp=0;t.dead=true;emit('allyDead',t)}}
@@ -134,7 +138,7 @@ C.tick=dt=>{
   if(B.wb){B.wb.t-=dt;B.timer=Math.max(0,B.wb.t);if(B.wb.t<=0||!C.aliveAllies().length)C.wbEnd();return}
   if(B.boss){B.timer-=dt;if(B.timer<=0&&C.alive().length)return bossFail('시간 초과!')}
   if(!C.aliveAllies().length){if(B.boss)return bossFail('파티 전멸!');if(C.wipe842())return;reviveAll(1);emit('toast','파티가 쓰러졌다… 재정비');B.lock=1.2;S.wave=0;return}
-  {const al=C.alive().length;if(al<C.CAP&&B.lock<=0){const nx=B.enemies.find(e=>e.res);if(nx&&(B.rT=(B.rT||0)-dt)<=0){nx.res=0;nx.rf=1;nx.t=-.9;nx.j=B.rj=(B.rj||0)+1;B.rT=.35}}}
+  {const al=C.alive().length;if(al<C.CAP&&B.lock<=0){const nx=B.enemies.find(e=>e.res);if(nx&&(B.rT=(B.rT||0)-dt)<=0){nx.res=0;nx.rf=1;nx.t=C.lerp860(-.9,C.R860.t0r,S.si);nx.j=B.rj=(B.rj||0)+1;B.rT=.35}}}
   if(!C.alive().length&&!C.reserve()&&!B.boss){S.wave++;reviveAll(.5,C.R841.heal);B.lock=BAL.walk;emit('walk');if(S.wave>=BAL.waves&&C.canAutoBoss())C.startBoss()}
 };
 // ---- items
