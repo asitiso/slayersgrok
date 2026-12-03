@@ -24,7 +24,10 @@ C.R842={en:[.15,.14,.12,.11,.10,.09,.08,.07,.06,.05,.05,.04,.04,.03,.03],
  sec:{staff:0,orb:.015,ring:.4,tiara:.01,cape:.008,boots:.003,amulet:.02,glove:.004},
  comp:{atk:.05,hp:.015,def:.003,defCap:.12},
  ref:{a0:25,ga:1.335,h0:172,gh:1.33,fA:.29,fA1:.47,bA:.147,on:1},
- waveHeal:.5,wipeRetreat:2};
+ waveHeal:.5,wipeRetreat:2,
+ /* r857: enemy ATK x(atk0+atkPer*stage index; 1-1=0). Damage-reduction cap was .6. Tower/dungeon ATK x is D.BAL.d825 tw/dun.atk. */
+ redCap:.4,atk0:1.3,atkPer:.05};
+C.atkMul857=i=>C.R842.atk0+C.R842.atkPer*Math.max(0,i|0);
 C.enMul=n=>{n=Math.max(0,Math.min(15,n|0));let m=1;for(let i=0;i<n;i++)m+=C.R842.en[i]||0;return m};
 C.sec842=k=>{const it=S.gear&&S.gear[k];return it?(it.en||0)*(C.R842.sec[k]||0):0};
 C.cHp842=k=>1+C.R842.comp.hp*(((S.clv||{})[k]||1)-1);
@@ -107,7 +110,7 @@ function allyAttack(a){const al=C.alive();if(!al.length)return;emit('atk',a);
   if(a.c&&a.c.healer){const low=C.aliveAllies().sort((x,y)=>x.hp/x.max-y.hp/y.max)[0];if(low&&low.hp<low.max*.75){const h=low.max*.08*(1+C.sec842('amulet'));low.hp=Math.min(low.max,low.hp+h);emit('heal',low,h);return}}
   const tg=a.c&&a.c.aoe?al:[al[0]],cm=a.c?1+C.sec842('tiara'):1;tg.forEach(t=>{const c=crit();C.hitEnemy(t,C.ATK()*a.mul*cm*rnd(.9,1.1)*(c?2:1)*(tg.length>1?.6:1),c,a)})}
 function enemyAttack(e){const al=C.aliveAllies();if(!al.length)return;const t=C.rand()<C.R841.lina?al[0]:pick(al);emit('eatk',e);
-  /* r842: damage reduction = 방어 stat + 망토 강화 + (companions) 동료 레벨; 장화 → 회피, 장갑 → 막기 */const red=Math.min(.6,C.stat('def')/200+C.sec842('cape')+(t.c?C.cDef842(t.k):0)),dg=BAL.dodge+C.sec842('boots'),bl=BAL.block+C.sec842('glove');
+  /* r842: damage reduction = 방어 stat + 망토 강화 + (companions) 동료 레벨; 장화 → 회피, 장갑 → 막기 */const red=Math.min(C.R842.redCap,C.stat('def')/200+C.sec842('cape')+(t.c?C.cDef842(t.k):0)),dg=BAL.dodge+C.sec842('boots'),bl=BAL.block+C.sec842('glove');
   let d=Math.max(1,e.atk*(1-red)*rnd(.85,1.15)),kind='';const r=C.rand();if(r<dg){d=0;kind='miss'}else if((t.k=='gourry'||t.k=='zelgadis')&&r<dg+BAL.parry){d=0;kind='parry'}else if(r<dg+BAL.parry+bl){d*=.4;kind='block'}t.hp-=d;emit('dmgAlly',t,d,kind);if(t.hp<=0){t.hp=0;t.dead=true;emit('allyDead',t)}}
 C.castSpell=sp=>{if((B.cds[sp.k]||0)>0||B.lock>0)return false;if(!sp.heal&&!C.alive().length)return false;B.cds[sp.k]=sp.cd;C.mAdd('spell');
   if(sp.heal){C.aliveAllies().forEach(a=>{const h=a.max*sp.heal*(1+C.sec842('amulet'));a.hp=Math.min(a.max,a.hp+h);emit('heal',a,h)});emit('spell',sp,[]);return true}
@@ -285,7 +288,7 @@ C.TELE={first:4.5,cd:7.5,wind:1.4,mul:2.6};
 {const ot=C.tick;C.tick=dt=>{const bo=(C.alive?C.alive():[]).find(e=>e.boss);const tl=B.tele;let hold=null;if(tl&&tl.e.hp>0){hold=[tl.e,tl.e.spd];tl.e.spd=0}try{ot(dt)}finally{if(hold)hold[0].spd=hold[1]}
  if(B.lock>0||!bo){if(B.tele){B.tele=null;emit('teleCancel')}return}
  const stunned=bo.st&&(bo.st.stun||bo.st.frz);
- if(B.tele){const t=B.tele;if(t.e!==bo||stunned){B.tele=null;emit('teleCancel',bo,1);return}t.t-=dt;if(t.t<=0){B.tele=null;const res=[];C.aliveAllies().forEach(a=>{const ch=.45+(a.spd>1.3?.2:0)+(a.k=='lina'?.1:0);if(C.rand()<ch){res.push([a,0]);return}const d=Math.max(1,bo.atk*C.TELE.mul*(1-Math.min(.6,C.stat('def')/200)));a.hp-=d;res.push([a,d]);emit('dmgAlly',a,d,'');if(a.hp<=0){a.hp=0;a.dead=true;emit('allyDead',a)}});emit('teleHit',bo,res)}return}
+ if(B.tele){const t=B.tele;if(t.e!==bo||stunned){B.tele=null;emit('teleCancel',bo,1);return}t.t-=dt;if(t.t<=0){B.tele=null;const res=[];C.aliveAllies().forEach(a=>{const ch=.45+(a.spd>1.3?.2:0)+(a.k=='lina'?.1:0);if(C.rand()<ch){res.push([a,0]);return}const d=Math.max(1,bo.atk*C.TELE.mul*(1-Math.min(C.R842.redCap,C.stat('def')/200)));a.hp-=d;res.push([a,d]);emit('dmgAlly',a,d,'');if(a.hp<=0){a.hp=0;a.dead=true;emit('allyDead',a)}});emit('teleHit',bo,res)}return}
  if(bo.tcd==null)bo.tcd=C.TELE.first;if(!stunned)bo.tcd-=dt;if(bo.tcd<=0){bo.tcd=C.TELE.cd;B.tele={e:bo,t:C.TELE.wind,T:C.TELE.wind};emit('tele',bo)}}}
 
 /* r827: 세력 증표 spend raises a small per-faction ATK bonus (cap 10, +1%/lv) for that faction's companions. Old saves default facLv 0. */

@@ -663,7 +663,7 @@ const ot=C.tick;C.tick=dt=>{ot(dt);if(B.wb)return;C.alive().forEach(e=>{if(!e.el
   if(e.eskW!=null){if(held&&Math.random()<.5){LB.push({e,t:0,txt:'저항!',c:'#ffd25a'})}else if(held){e.eskW=null;LB.push({e,t:0,txt:'기술 저지!',c:'#9ef'});return}e.eskW-=dt;if(e.eskW<=0){e.eskW=null;fireMv(e)}return}
   if(!held)e.esk-=dt;if(e.esk<=0){e.esk=7+Math.random()*3;e.eskW=.85;e.mv=mvOf(e);LB.push({e,t:0,txt:MV[e.mv].n,c:MV[e.mv].col,warn:1})}})};
 const fireMv=e=>{const al=C.aliveAllies();if(!al.length)return;const M=MV[e.mv],tg=M.all?al:[al[0]];G.eskN++;C._esk=1;
- tg.forEach(t=>{const d=Math.max(1,e.atk*M.m*(1-Math.min(.6,C.stat('def')/200)));t.hp-=d;C.ev.dmgAlly(t,d,'');if(G.HA)G.HA.set(t.k,{t:0,T:e.mv=='charge'?.6:.42,pow:e.mv=='charge'?28:16,up:e.mv=='charge'?1:0});if(t.hp<=0){t.hp=0;t.dead=true;C.ev.allyDead&&C.ev.allyDead(t)}});C._esk=0;
+ tg.forEach(t=>{const d=Math.max(1,e.atk*M.m*(1-Math.min(C.R842.redCap,C.stat('def')/200)));t.hp-=d;C.ev.dmgAlly(t,d,'');if(G.HA)G.HA.set(t.k,{t:0,T:e.mv=='charge'?.6:.42,pow:e.mv=='charge'?28:16,up:e.mv=='charge'?1:0});if(t.hp<=0){t.hp=0;t.dead=true;C.ev.allyDead&&C.ev.allyDead(t)}});C._esk=0;
  const s=R._ES().get(e);if(s)RINGS.push({x:M.all?150:s.x-60,y:(s.y||500),t:0,c:M.col,big:M.all});R.hs=Math.max(R.hs||0,.06)};
 const RINGS=[];
 const ease=t=>1-Math.pow(1-t,3);
@@ -5805,8 +5805,8 @@ const flush=()=>{if(busy())return;clearInterval(tm);tm=0;const n=P.length;for(le
 toast=function(t){if(/^판매 \+0(?!\d)/.test(String(t)))t='판매 완료 <small class=z507>판매가 없음</small>';if(busy()){if(P.indexOf(t)<0){P.push(t);if(P.length>4)P.shift()}if(!tm)tm=setInterval(flush,400);return}const r=ot.call(this,t);trim();return r};
 const orp=renderPanel;renderPanel=function(){const r=orp.apply(this,arguments);try{if(G.tab=='gear'){const s=C.S(),b=document.querySelector('#panel #sl');if(b&&s.bag&&C.sellPrice(s.bag)<=0&&!b.querySelector('.z507'))b.innerHTML='판매 <small class=z507>판매가 없음</small>'}}catch(e){console.warn(e)}return r};
 const st=document.createElement('style');st.textContent=`.z507{opacity:.6;font-weight:400;font-size:.85em}#panel #sl .z507{display:block;font-size:11px}#app:has(#sheet.on) #toastQ#toastQ#toastQ#toastQ{top:58px!important;bottom:auto!important;translate:0 0!important}#app:has(>.modal) #toastQ#toastQ{opacity:0!important}`;document.head.appendChild(st)})();
-/* r507b 수련 방어 카드: 실제 피해 감소율 표시 (min(60%, 방어/200)) */
-;(()=>{const C=G.C,orp=renderPanel;renderPanel=function(){const r=orp.apply(this,arguments);try{if(G.tab=='train'){const im=document.querySelector('#panel img[src*="it3_cape.png"]');const cd=im&&im.closest('.tcard');if(cd&&!cd.querySelector('.dr507')){const tr=D.STATS||[];const t=(Array.isArray(tr)?tr:[]).find(x=>x.k=='def');const v=C.stat('def'),pc=x=>(Math.min(.6,x/200)*100).toFixed(1);const nx=t?v+(t.inc||0):null;const sm=document.createElement('small');sm.className='dr507';sm.textContent=`받는 피해 -${pc(v)}%`+(nx!=null&&v<(t.max||1e9)?` → -${pc(nx)}%`:'');const lb=[...cd.querySelectorAll('small,div,span')].find(e=>e.children.length==0&&/받는 피해 감소/.test(e.textContent));(lb||cd).after?lb?lb.after(sm):cd.appendChild(sm):0}}}catch(e){console.warn(e)}return r};
+/* r507b 수련 방어 카드: 실제 피해 감소율 표시 (min(40% r857, 방어/200)) */
+;(()=>{const C=G.C,orp=renderPanel;renderPanel=function(){const r=orp.apply(this,arguments);try{if(G.tab=='train'){const im=document.querySelector('#panel img[src*="it3_cape.png"]');const cd=im&&im.closest('.tcard');if(cd&&!cd.querySelector('.dr507')){const tr=D.STATS||[];const t=(Array.isArray(tr)?tr:[]).find(x=>x.k=='def');const v=C.stat('def'),pc=x=>(Math.min(C.R842.redCap,x/200)*100).toFixed(1);const nx=t?v+(t.inc||0):null;const sm=document.createElement('small');sm.className='dr507';sm.textContent=`받는 피해 -${pc(v)}%`+(nx!=null&&v<(t.max||1e9)?` → -${pc(nx)}%`:'');const lb=[...cd.querySelectorAll('small,div,span')].find(e=>e.children.length==0&&/받는 피해 감소/.test(e.textContent));(lb||cd).after?lb?lb.after(sm):cd.appendChild(sm):0}}}catch(e){console.warn(e)}return r};
 const st=document.createElement('style');st.textContent=`.dr507{display:block;font-size:11px;color:#9fe;text-align:center;margin:-2px 0 2px}`;document.head.appendChild(st)})();
 ;(()=>{/* r508: train cards equal height, 강화 buttons aligned */const st=document.createElement('style');st.textContent=`.tcards{align-items:stretch!important}.tcards>.tcard{height:auto!important;flex-direction:column}.tcards>.tcard>.pill:last-child{margin-top:auto!important}`;document.head.appendChild(st)})();
 ;(()=>{/* r508: 영지 upgrade feedback — failed tap says why, unaffordable 강화 dimmed with need */const C=G.C;
@@ -12027,7 +12027,7 @@ C.refAtk842=i=>K().ref.a0*Math.pow(K().ref.ga,i);C.refHp842=i=>K().ref.h0*Math.p
 C.gIdx842=i=>Math.sqrt(C.ATK()/C.refAtk842(i)*C.MAXHP()/C.refHp842(i));
 C.refEn842=i=>Math.max(0,(i-15)*.8);C.refClv842=i=>1+Math.max(0,(i-10)*.9);
 {const os=C.spawn;C.spawn=function(){const r=os.apply(this,arguments);try{const R=K().ref;if(R.on&&!B.rb&&!B.wb&&!B.br){const i=C.S().si,m=G.d825?G.d825(i):{fa:1,ba:1},h=C.refHp842(i);
-  B.enemies.forEach(e=>{if(e.tg||e.wb)return;e.atk=e.boss?R.bA*h*m.ba:(i<7&&R.fA1?R.fA1:R.fA)*h*(e.q||1)*(e.el?1.6:1)*m.fa})}}catch(_){}return r}}
+  B.enemies.forEach(e=>{if(e.tg||e.wb)return;e.atk=(e.boss?R.bA*h*m.ba:(i<7&&R.fA1?R.fA1:R.fA)*h*(e.q||1)*(e.el?1.6:1)*m.fa)*C.atkMul857(i)})}}catch(_){}return r}}
 const SEC={staff:['주무기','공격력 전담'],orb:['주문 피해','+{v}%',100],ring:['치명타','+{v}%p',1],tiara:['동료 공격력','+{v}%',100],cape:['받는 피해 감소','-{v}%p',100],boots:['회피','+{v}%p',100],amulet:['회복량','+{v}%',100],glove:['막기','+{v}%p',100]};
 G.sec842txt=(slot,n)=>{const d=SEC[slot];if(!d)return '';const per=(K().sec[slot]||0)*(d[2]||0),v=x=>(Math.round(x*per*10)/10);const t=d[2]?`${d[0]} <b>${d[1].replace('{v}',v(n))}</b> ▶ <b style="color:#7dff8a">${n>=15?'MAX':d[1].replace('{v}',v(n+1))}</b>`:`${d[0]} · ${d[1]}`;return `<div class=sec842 style="text-align:center;font-size:12px;opacity:.85;margin-top:2px">보조 효과 · ${t}</div>`};
 /* weakest growth axis vs the curve at the current stage → hint text */
@@ -12342,4 +12342,8 @@ document.addEventListener('pointerup',e=>{const w=hold;hold=null;if(moved||!w)re
 document.addEventListener('pointercancel',()=>{hold=null;moved=0},{passive:true});
 document.addEventListener('click',e=>{const w=which(e.target);if(w)apply(w)});
 G.r855ok=1;
+})();
+
+;(()=>{/* r857: enemy incoming damage was too soft (t234u). Character ATK vs enemy HP is unchanged. Enemy ATK (field, stage boss, elites via e.atk) is multiplied by (1.3 + 0.05*stage index) with 1-1 = 0, so 1-7 x1.6, 2-4 x1.8, 3-4 x2.15, 4-4 x2.5; boss telegraph AoE stays boss ATK x C.TELE.mul (2.6). Damage-reduction cap 60% -> 40% (방어/200 + 망토 강화 + 동료 레벨, same three combat sites plus the 수련 card readout). 무한의 탑 and 일일 던전 enemy ATK x1.5 (HP unchanged). World boss, 보스 러시, 레이드, 전직 시련, rewards, costs and the save format are untouched. Knobs: C.R842.redCap / atk0 / atkPer and C.atkMul857; d825.tw.atk / d825.dun.atk. */
+G.r857ok=1;
 })();
